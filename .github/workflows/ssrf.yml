@@ -1,0 +1,17 @@
+name: ssrf-canary
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe ssrf target
+        run: |
+          set +e
+          echo "--- DNS ---"
+          getent hosts ssrf-target.iad.github.net; echo "getent_exit=$?"
+          echo "--- curl ssrf-target ---"
+          curl -sS -m 15 -i http://ssrf-target.iad.github.net/ 2>&1 | head -40
+          echo "curl_exit=$?"
+          echo "--- control api.github.com ---"
+          curl -sS -m 15 -o /dev/null -w 'http_code=%{http_code}\n' https://api.github.com/
